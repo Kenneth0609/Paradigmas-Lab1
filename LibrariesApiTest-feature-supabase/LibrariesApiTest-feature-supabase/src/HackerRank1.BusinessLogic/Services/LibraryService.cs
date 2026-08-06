@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,22 +16,26 @@ namespace HackerRank1.BusinessLogic.Services
             _libraryContext = libraryContext;
         }
 
-        public async Task<IEnumerable<Library>> Get(int[] ids)
+        public async Task<IEnumerable<Library>> GetAll()
         {
-            var projects = _libraryContext.Libraries.AsQueryable();
-
-            if (ids != null && ids.Any())
-                projects = projects.Where(x => ids.Contains(x.Id));
-
-            return await projects.ToListAsync();
+            return await _libraryContext.Libraries.ToListAsync();
         }
 
-        public async Task<Library> Add(Library library)
+        public async Task<ServiceResult<Library>> GetById(int id)
+        {
+            var library = await _libraryContext.Libraries.SingleOrDefaultAsync(x => x.Id == id);
+
+            return library == null
+                ? ServiceResult<Library>.NotFound($"Library {id} was not found.")
+                : ServiceResult<Library>.Success(library);
+        }
+
+        public async Task<ServiceResult<Library>> Add(Library library)
         {
             await _libraryContext.Libraries.AddAsync(library);
 
             await _libraryContext.SaveChangesAsync();
-            return library;
+            return ServiceResult<Library>.Success(library);
         }
 
         public async Task<IEnumerable<Library>> AddRange(IEnumerable<Library> projects)
@@ -42,32 +45,42 @@ namespace HackerRank1.BusinessLogic.Services
             return projects;
         }
 
-        public async Task<Library> Update(Library library)
+        public async Task<ServiceResult<Library>> Update(int id, Library library)
         {
-            var projectForChanges = await _libraryContext.Libraries.SingleAsync(x => x.Id == library.Id);
-            projectForChanges.Name = library.Name;
-            projectForChanges.Location = library.Location;
+            var libraryForChanges = await _libraryContext.Libraries.SingleOrDefaultAsync(x => x.Id == id);
+            if (libraryForChanges == null)
+                return ServiceResult<Library>.NotFound($"Library {id} was not found.");
 
-            _libraryContext.Libraries.Update(projectForChanges);
+            libraryForChanges.Name = library.Name;
+            libraryForChanges.Location = library.Location;
+
+            _libraryContext.Libraries.Update(libraryForChanges);
             await _libraryContext.SaveChangesAsync();
-            return library;
+            return ServiceResult<Library>.Success(libraryForChanges);
         }
 
-        public async Task<bool> Delete(Library library)
+        public async Task<ServiceResult> Delete(int id)
         {
-            // Complete the implementation
-            throw new NotImplementedException();
+            var library = await _libraryContext.Libraries.SingleOrDefaultAsync(x => x.Id == id);
+            if (library == null)
+                return ServiceResult.NotFound($"Library {id} was not found.");
+
+            _libraryContext.Libraries.Remove(library);
+            await _libraryContext.SaveChangesAsync();
+            return ServiceResult.Success();
         }
     }
 
     public interface ILibrariesService
     {
-        Task<IEnumerable<Library>> Get(int[] ids);
+        Task<IEnumerable<Library>> GetAll();
 
-        Task<Library> Add(Library library);
+        Task<ServiceResult<Library>> GetById(int id);
 
-        Task<Library> Update(Library library);
+        Task<ServiceResult<Library>> Add(Library library);
 
-        Task<bool> Delete(Library library);
+        Task<ServiceResult<Library>> Update(int id, Library library);
+
+        Task<ServiceResult> Delete(int id);
     }
 }

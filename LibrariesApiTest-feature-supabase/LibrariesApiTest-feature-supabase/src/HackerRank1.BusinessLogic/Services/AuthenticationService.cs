@@ -4,18 +4,19 @@ namespace HackerRank1.BusinessLogic.Services;
 
 public interface IAuthenticationService
 {
-    Task<User> AuthenticateAsync(string email, string password);
+    Task<ServiceResult<User>> AuthenticateAsync(string email, string password);
 }
 
 public class AuthenticationService : IAuthenticationService
 {
-    public async Task<User> AuthenticateAsync(string email, string password)
+    public Task<ServiceResult<User>> AuthenticateAsync(string email, string password)
     {
         if (email == "admin" && password == "1234")
         {
-            return new User() { Id = 1, Email = email, Password = password, Role = "admin" };
+            var user = new User() { Id = 1, Email = email, Password = password, Role = "admin" };
+            return Task.FromResult(ServiceResult<User>.Success(user));
         }
 
-        return null;
+        return Task.FromResult(ServiceResult<User>.Unauthorized("Invalid credentials."));
     }
 }
