@@ -4,11 +4,11 @@ VisualStudioVersion = 17.12.35728.132
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HackerRank1.Api", "src\HackerRank1.Api\HackerRank1.Api.csproj", "{C256EBB9-D0DF-426D-A8DD-B0E97F6BDFA6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HackerRank1.BusinessLogic", "src\HackerRank1.BusinessLogic\HackerRank1.BusinessLogic.csproj", "{B256EBB9-D0DF-426D-A8DD-B0E97F6BDFA7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HackerRank1.Application", "src\HackerRank1.Application\HackerRank1.Application.csproj", "{B256EBB9-D0DF-426D-A8DD-B0E97F6BDFA7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HackerRank1.DataAccess", "src\HackerRank1.DataAccess\HackerRank1.DataAccess.csproj", "{A256EBB9-D0DF-426D-A8DD-B0E97F6BDFA8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HackerRank1.Infrastructure", "src\HackerRank1.Infrastructure\HackerRank1.Infrastructure.csproj", "{A256EBB9-D0DF-426D-A8DD-B0E97F6BDFA8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HackerRank1.Entities", "src\HackerRank1.Entities\HackerRank1.Entities.csproj", "{9256EBB9-D0DF-426D-A8DD-B0E97F6BDFA9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HackerRank1.Domain", "src\HackerRank1.Domain\HackerRank1.Domain.csproj", "{9256EBB9-D0DF-426D-A8DD-B0E97F6BDFA9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibraryService.Integration.Test", "LibraryService.Integration.Test\LibraryService.Integration.Test.csproj", "{EBEA5836-C00D-443D-B656-6D8407348459}"
 EndProject

@@ -1,37 +1,29 @@
-using HackerRank1.BusinessLogic.Helpers;
-using HackerRank1.BusinessLogic.Services;
-using HackerRank1.Entities.DTO;
-using HackerRank1.Entities.Settings;
+using HackerRank1.Application.Common;
+using HackerRank1.Application.DTO;
+using HackerRank1.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HackerRank1.Api.Controllers;
 
-public record TokenResponse(string token);
-
 [ApiController]
-public class AuthController : Controller
+public class AuthController : ControllerBase
 {
     private readonly IAuthenticationService authenticationService;
-    
-    private readonly JwtSettings jwtSettings;
 
-    public AuthController(IAuthenticationService _authenticationService, JwtSettings _jwtSettings)
+    public AuthController(IAuthenticationService _authenticationService)
     {
         authenticationService = _authenticationService;
-        jwtSettings = _jwtSettings;
     }
 
     [HttpPost("/login")]
     [AllowAnonymous]
     public async Task<IActionResult> Login(User user) 
     {
-        var validuser = await authenticationService.AuthenticateAsync(user.Email, user.Password);
-        if (validuser is null)
+        var result = await authenticationService.LoginAsync(user);
+        if (result.Status == ServiceResultStatus.Unauthorized)
             return Unauthorized();
 
-        var token = TokenGenerator.GenerateToken(validuser, jwtSettings);
-
-        return Ok(new TokenResponse(token));
+        return Ok(result.Value);
     }
 }

@@ -1,8 +1,9 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using HackerRank1.BusinessLogic.Services;
-using Microsoft.AspNetCore.Authorization;
+using HackerRank1.Application.Common;
+using HackerRank1.Application.DTO;
+using HackerRank1.Application.Services;
 
 namespace HackerRank1.Api.Controllers
 {
@@ -10,21 +11,31 @@ namespace HackerRank1.Api.Controllers
     [Route("api/libraries/{libraryId}/[controller]")]
     public class BooksController : ControllerBase
     {
-        private readonly ILibrariesService _librariesService;
         private readonly IBooksService _booksService;
 
-        public BooksController(IBooksService booksService, ILibrariesService librariesService)
+        public BooksController(IBooksService booksService)
         {
-            _librariesService = librariesService;
             _booksService = booksService;
         }
 
         [HttpGet]
-        [Authorize]
         public async Task<IActionResult> GetAll(int libraryId)
         {
-            var books = await _booksService.Get(libraryId, null);
-            return Ok(books);
+            var result = await _booksService.Get(libraryId, null);
+            if (result.Status == ServiceResultStatus.NotFound)
+                return NotFound();
+
+            return Ok(result.Value);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Add(int libraryId, BookForm form)
+        {
+            var result = await _booksService.Add(libraryId, form);
+            if (result.Status == ServiceResultStatus.NotFound)
+                return NotFound();
+
+            return Created($"/api/libraries/{libraryId}/books/{result.Value!.Id}", result.Value);
         }
     }
 }

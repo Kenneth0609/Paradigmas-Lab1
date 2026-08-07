@@ -1,12 +1,9 @@
-using HackerRank1.BusinessLogic.Helpers;
-using HackerRank1.BusinessLogic.Services;
-using HackerRank1.DataAccess.Data;
-using HackerRank1.Entities.Settings;
+using HackerRank1.Application.Services;
+using HackerRank1.Application.Settings;
+using HackerRank1.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -72,16 +69,7 @@ namespace HackerRank1.Api
             // Add support for Dependency Injection for internal services (BooksService and LibrariesService)
             services.AddTransient<ILibrariesService, LibrariesService>();
             services.AddTransient<IBooksService, BooksService>();
-
-            services.AddDbContextPool<LibraryContext>(options =>
-                options.UseNpgsql(Configuration.GetConnectionString("DefaultConnection"), npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 1,
-                        maxRetryDelay: TimeSpan.FromSeconds(5),
-                        errorCodesToAdd: null);
-                }),
-                poolSize: 20);
+            services.AddInfrastructure(Configuration.GetConnectionString("DefaultConnection"), jwtSettings);
 
             services.AddControllers();
 
@@ -114,11 +102,7 @@ namespace HackerRank1.Api
                 });
             }
 
-            using (var scope = app.ApplicationServices.CreateScope())
-            {
-                var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
-                db.Database.Migrate();
-            }
+            app.ApplicationServices.MigrateLibraryDatabase();
 
             app.UseRouting();
 

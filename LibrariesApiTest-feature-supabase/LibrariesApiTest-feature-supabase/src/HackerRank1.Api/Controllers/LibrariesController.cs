@@ -1,10 +1,9 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using HackerRank1.BusinessLogic.Services;
-using HackerRank1.Entities.Models;
-using System;
-using Microsoft.AspNetCore.Authorization;
+using HackerRank1.Application.Common;
+using HackerRank1.Application.DTO;
+using HackerRank1.Application.Services;
 
 namespace HackerRank1.Api.Controllers
 {
@@ -22,37 +21,45 @@ namespace HackerRank1.Api.Controllers
         [HttpGet]        
         public async Task<IActionResult> GetAll()
         {
-            var libraries = await _librariesService.Get(null);
+            var libraries = await _librariesService.GetAll();
             return Ok(libraries);
         }
 
         [HttpGet("{libraryId}")]
         public async Task<IActionResult> Get(int libraryId)
         {
-            var library = (await _librariesService.Get(new[] { libraryId })).FirstOrDefault();
-            if (library == null)
+            var result = await _librariesService.GetById(libraryId);
+            if (result.Status == ServiceResultStatus.NotFound)
                 return NotFound();
-            return Ok(library);
+
+            return Ok(result.Value);
         }
 
         [HttpPost]        
-        public async Task<IActionResult> Add(Library l)
+        public async Task<IActionResult> Add(LibraryForm form)
         {
-            await _librariesService.Add(l);
-            return Ok(l);
+            var result = await _librariesService.Add(form);
+            return Ok(result.Value);
         }
 
         [HttpPut("{libraryId}")]
-        public async Task<IActionResult> Update(int libraryId, Library library)
+        public async Task<IActionResult> Update(int libraryId, LibraryForm form)
         {
-            var existingLibrary = (await _librariesService.Get(new[] { libraryId })).FirstOrDefault();
-            if (existingLibrary == null)
+            var result = await _librariesService.Update(libraryId, form);
+            if (result.Status == ServiceResultStatus.NotFound)
                 return NotFound();
 
-            await _librariesService.Update(library);
             return NoContent();
         }
 
-        // Implement the DELETE method below
+        [HttpDelete("{libraryId}")]
+        public async Task<IActionResult> Delete(int libraryId)
+        {
+            var result = await _librariesService.Delete(libraryId);
+            if (result.Status == ServiceResultStatus.NotFound)
+                return NotFound();
+
+            return NoContent();
+        }
     }
 }
