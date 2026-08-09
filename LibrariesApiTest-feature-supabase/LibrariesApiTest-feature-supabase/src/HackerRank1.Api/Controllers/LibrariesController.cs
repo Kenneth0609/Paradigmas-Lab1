@@ -1,9 +1,12 @@
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using HackerRank1.Application.Common;
-using HackerRank1.Application.DTO;
-using HackerRank1.Application.Services;
+using HackerRank1.Api.Common;
+using HackerRank1.Api.Features.Libraries;
+using HackerRank1.Api.Features.Libraries.Create;
+using HackerRank1.Api.Features.Libraries.Delete;
+using HackerRank1.Api.Features.Libraries.GetAll;
+using HackerRank1.Api.Features.Libraries.GetById;
+using HackerRank1.Api.Features.Libraries.Update;
 
 namespace HackerRank1.Api.Controllers
 {
@@ -11,24 +14,37 @@ namespace HackerRank1.Api.Controllers
     [Route("api/[controller]")]
     public class LibrariesController : ControllerBase
     {
-        private readonly ILibrariesService _librariesService;
+        private readonly GetAllLibrariesHandler _getAllLibraries;
+        private readonly GetLibraryByIdHandler _getLibraryById;
+        private readonly CreateLibraryHandler _createLibrary;
+        private readonly UpdateLibraryHandler _updateLibrary;
+        private readonly DeleteLibraryHandler _deleteLibrary;
 
-        public LibrariesController(ILibrariesService librariesService)
+        public LibrariesController(
+            GetAllLibrariesHandler getAllLibraries,
+            GetLibraryByIdHandler getLibraryById,
+            CreateLibraryHandler createLibrary,
+            UpdateLibraryHandler updateLibrary,
+            DeleteLibraryHandler deleteLibrary)
         {
-            _librariesService = librariesService;
+            _getAllLibraries = getAllLibraries;
+            _getLibraryById = getLibraryById;
+            _createLibrary = createLibrary;
+            _updateLibrary = updateLibrary;
+            _deleteLibrary = deleteLibrary;
         }
 
         [HttpGet]        
         public async Task<IActionResult> GetAll()
         {
-            var libraries = await _librariesService.GetAll();
+            var libraries = await _getAllLibraries.HandleAsync();
             return Ok(libraries);
         }
 
         [HttpGet("{libraryId}")]
         public async Task<IActionResult> Get(int libraryId)
         {
-            var result = await _librariesService.GetById(libraryId);
+            var result = await _getLibraryById.HandleAsync(libraryId);
             if (result.Status == ServiceResultStatus.NotFound)
                 return NotFound();
 
@@ -36,16 +52,16 @@ namespace HackerRank1.Api.Controllers
         }
 
         [HttpPost]        
-        public async Task<IActionResult> Add(LibraryForm form)
+        public async Task<IActionResult> Add(LibraryRequest request)
         {
-            var result = await _librariesService.Add(form);
+            var result = await _createLibrary.HandleAsync(request);
             return Ok(result.Value);
         }
 
         [HttpPut("{libraryId}")]
-        public async Task<IActionResult> Update(int libraryId, LibraryForm form)
+        public async Task<IActionResult> Update(int libraryId, LibraryRequest request)
         {
-            var result = await _librariesService.Update(libraryId, form);
+            var result = await _updateLibrary.HandleAsync(libraryId, request);
             if (result.Status == ServiceResultStatus.NotFound)
                 return NotFound();
 
@@ -55,7 +71,7 @@ namespace HackerRank1.Api.Controllers
         [HttpDelete("{libraryId}")]
         public async Task<IActionResult> Delete(int libraryId)
         {
-            var result = await _librariesService.Delete(libraryId);
+            var result = await _deleteLibrary.HandleAsync(libraryId);
             if (result.Status == ServiceResultStatus.NotFound)
                 return NotFound();
 

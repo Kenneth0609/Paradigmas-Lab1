@@ -4,10 +4,10 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
-using HackerRank1.Application.DTO;
 using HackerRank1.Api;
-using HackerRank1.Domain.Models;
-using HackerRank1.Infrastructure.Data;
+using HackerRank1.Api.Data;
+using HackerRank1.Api.Domain;
+using HackerRank1.Api.Features.Books;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -70,12 +70,42 @@ namespace LibraryService.Tests
 
         private async Task SeedBook(string bookName, int libraryId)
         {
-            var bookForm = new BookForm
+            var bookForm = new BookRequest
             {
                 Name = bookName
             };
             var response1 = await Client.PostAsync($"/api/libraries/{libraryId}/books",
                 new StringContent(JsonConvert.SerializeObject(bookForm), Encoding.UTF8, "application/json"));
+        }
+
+        [Fact]
+        public async Task TestLogin_Ok_Unauthorized()
+        {
+            var validLogin = new
+            {
+                Email = "admin",
+                Password = "1234"
+            };
+
+            var response1 = await Client.PostAsync("/login",
+                new StringContent(JsonConvert.SerializeObject(validLogin), Encoding.UTF8, "application/json"));
+
+            response1.StatusCode.Should().BeEquivalentTo(StatusCodes.Status200OK);
+            var tokenResponse = JsonConvert.DeserializeObject<Dictionary<string, string>>(
+                await response1.Content.ReadAsStringAsync());
+            tokenResponse.Should().ContainKey("token");
+            tokenResponse!["token"].Should().NotBeNullOrWhiteSpace();
+
+            var invalidLogin = new
+            {
+                Email = "admin",
+                Password = "wrong"
+            };
+
+            var response2 = await Client.PostAsync("/login",
+                new StringContent(JsonConvert.SerializeObject(invalidLogin), Encoding.UTF8, "application/json"));
+
+            response2.StatusCode.Should().BeEquivalentTo(StatusCodes.Status401Unauthorized);
         }
 
         // TEST NAME - addBookToLibrary
@@ -85,7 +115,7 @@ namespace LibraryService.Tests
         {
             await SeedLibrary();
 
-            var bookForm = new BookForm
+            var bookForm = new BookRequest
             {
                 Name = "Test book 1",
             };
@@ -95,7 +125,7 @@ namespace LibraryService.Tests
 
             response1.StatusCode.Should().BeEquivalentTo(StatusCodes.Status201Created);
 
-            bookForm = new BookForm
+            bookForm = new BookRequest
             {
                 Name = "Test book 2",
             };
@@ -137,7 +167,7 @@ namespace LibraryService.Tests
         {
             await SeedLibrary();
 
-            var bookForm = new BookForm
+            var bookForm = new BookRequest
             {
                 Name = "test book 1",
             };

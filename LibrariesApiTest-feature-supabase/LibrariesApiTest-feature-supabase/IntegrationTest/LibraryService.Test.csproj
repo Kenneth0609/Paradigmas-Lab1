@@ -23,9 +23,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\HackerRank1.Api\HackerRank1.Api.csproj" />
-    <ProjectReference Include="..\src\HackerRank1.Application\HackerRank1.Application.csproj" />
-    <ProjectReference Include="..\src\HackerRank1.Domain\HackerRank1.Domain.csproj" />
-    <ProjectReference Include="..\src\HackerRank1.Infrastructure\HackerRank1.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,5 @@
-using HackerRank1.Application.Common;
-using HackerRank1.Application.DTO;
-using HackerRank1.Application.Services;
+using HackerRank1.Api.Common;
+using HackerRank1.Api.Features.Authentication.Login;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,18 +8,18 @@ namespace HackerRank1.Api.Controllers;
 [ApiController]
 public class AuthController : ControllerBase
 {
-    private readonly IAuthenticationService authenticationService;
+    private readonly LoginHandler _login;
 
-    public AuthController(IAuthenticationService _authenticationService)
+    public AuthController(LoginHandler login)
     {
-        authenticationService = _authenticationService;
+        _login = login;
     }
 
     [HttpPost("/login")]
     [AllowAnonymous]
-    public async Task<IActionResult> Login(User user) 
+    public async Task<IActionResult> Login(LoginRequest request) 
     {
-        var result = await authenticationService.LoginAsync(user);
+        var result = await _login.HandleAsync(request);
         if (result.Status == ServiceResultStatus.Unauthorized)
             return Unauthorized();
 

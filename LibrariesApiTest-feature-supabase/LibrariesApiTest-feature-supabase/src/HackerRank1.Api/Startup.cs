@@ -1,6 +1,13 @@
-using HackerRank1.Application.Services;
-using HackerRank1.Application.Settings;
-using HackerRank1.Infrastructure;
+using HackerRank1.Api.Data;
+using HackerRank1.Api.Features.Authentication.Login;
+using HackerRank1.Api.Features.Books.Create;
+using HackerRank1.Api.Features.Books.GetByLibrary;
+using HackerRank1.Api.Features.Libraries.Create;
+using HackerRank1.Api.Features.Libraries.Delete;
+using HackerRank1.Api.Features.Libraries.GetAll;
+using HackerRank1.Api.Features.Libraries.GetById;
+using HackerRank1.Api.Features.Libraries.Update;
+using HackerRank1.Api.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -35,7 +42,6 @@ namespace HackerRank1.Api
             // 2. Registro de DI
 
             services.AddSingleton(jwtSettings);
-            services.AddScoped<IAuthenticationService, AuthenticationService>();
 
             // 3. Configurar Authenticacion
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -66,10 +72,17 @@ namespace HackerRank1.Api
                 .AllowAnyHeader()
                 .AllowAnyMethod()));
 
-            // Add support for Dependency Injection for internal services (BooksService and LibrariesService)
-            services.AddTransient<ILibrariesService, LibrariesService>();
-            services.AddTransient<IBooksService, BooksService>();
-            services.AddInfrastructure(Configuration.GetConnectionString("DefaultConnection"), jwtSettings);
+            // Register vertical slice handlers explicitly.
+            services.AddTransient<JwtTokenService>();
+            services.AddTransient<LoginHandler>();
+            services.AddTransient<GetAllLibrariesHandler>();
+            services.AddTransient<GetLibraryByIdHandler>();
+            services.AddTransient<CreateLibraryHandler>();
+            services.AddTransient<UpdateLibraryHandler>();
+            services.AddTransient<DeleteLibraryHandler>();
+            services.AddTransient<GetBooksByLibraryHandler>();
+            services.AddTransient<CreateBookHandler>();
+            services.AddLibraryData(Configuration.GetConnectionString("DefaultConnection"));
 
             services.AddControllers();
 

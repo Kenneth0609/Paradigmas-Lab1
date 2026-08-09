@@ -1,9 +1,9 @@
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using HackerRank1.Application.Common;
-using HackerRank1.Application.DTO;
-using HackerRank1.Application.Services;
+using HackerRank1.Api.Common;
+using HackerRank1.Api.Features.Books;
+using HackerRank1.Api.Features.Books.Create;
+using HackerRank1.Api.Features.Books.GetByLibrary;
 
 namespace HackerRank1.Api.Controllers
 {
@@ -11,17 +11,19 @@ namespace HackerRank1.Api.Controllers
     [Route("api/libraries/{libraryId}/[controller]")]
     public class BooksController : ControllerBase
     {
-        private readonly IBooksService _booksService;
+        private readonly GetBooksByLibraryHandler _getBooksByLibrary;
+        private readonly CreateBookHandler _createBook;
 
-        public BooksController(IBooksService booksService)
+        public BooksController(GetBooksByLibraryHandler getBooksByLibrary, CreateBookHandler createBook)
         {
-            _booksService = booksService;
+            _getBooksByLibrary = getBooksByLibrary;
+            _createBook = createBook;
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAll(int libraryId)
         {
-            var result = await _booksService.Get(libraryId, null);
+            var result = await _getBooksByLibrary.HandleAsync(libraryId, null);
             if (result.Status == ServiceResultStatus.NotFound)
                 return NotFound();
 
@@ -29,9 +31,9 @@ namespace HackerRank1.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Add(int libraryId, BookForm form)
+        public async Task<IActionResult> Add(int libraryId, BookRequest request)
         {
-            var result = await _booksService.Add(libraryId, form);
+            var result = await _createBook.HandleAsync(libraryId, request);
             if (result.Status == ServiceResultStatus.NotFound)
                 return NotFound();
 
